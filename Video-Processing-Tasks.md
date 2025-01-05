@@ -1,7 +1,3 @@
-# Video Processing Documentation
-
-These are the video pre and post processors.
-
 ## Tasks
 
 ### get_first_frame
