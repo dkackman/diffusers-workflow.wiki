@@ -1,7 +1,3 @@
-# Image Processing Documentation
-
-These are the image tasks that can be used as pre and post processors.
-
 ## Tasks
 
 ### add_border_and_mask
