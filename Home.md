@@ -1,4 +1,5 @@
 # Overview
+
 A workflow JSON must conform to this top-level structure:
 
 - id (string): A unique identifier for your workflow.
@@ -8,7 +9,8 @@ A workflow JSON must conform to this top-level structure:
 
 At a minimum, your JSON must include “id” and “steps”.
 
-Example (simplified):
+Example:
+
 ```json
 {
   "id": "my_workflow",
@@ -29,6 +31,7 @@ Example (simplified):
 ---
 
 ## Steps
+
 Each step is one of:
 
 - A step that runs a “task”
@@ -37,11 +40,13 @@ Each step is one of:
 - A step that references or runs another workflow (“workflow”)
 
 ### Common Step Fields
+
 - name (string): A user-chosen name for the step.
 - seed (optional): Random seed (integer) for the step.
 - result (optional): An object describing how the output of this step is saved or returned.
 
 ### Running a Task
+
 A “task” object instructs the workflow engine to run a certain command, optionally passing it arguments or inputs.
 - command (string): A built-in operation like "gather_images", "resize_center_crop", etc.
 - arguments: Key/value pairs that configure that command.
@@ -65,12 +70,15 @@ Example of a step running a task:
 ---
 
 ## Pipelines
+
 A “pipeline” step sets up a diffusers pipeline (or possibly a pipeline-like object) with specific components, such as a scheduler, model, and other parameters. You must at least define:
+
 - configuration (following “pipeline_configuration”)
 - from_pretrained_arguments (defines how to load the pipeline from pretrained resources)
 - arguments (arbitrary key/value settings)
 
 It can also declare sub-components:
+
 - scheduler: Switch out the default scheduler for something else.
 - model, vae, unet, text_encoder, etc.: Points to separate pipeline components (again potentially loaded from pretrained arguments).
 - controlnet, loras, ip_adapter: Specialized optional fields for advanced usage.
@@ -174,11 +182,14 @@ Here, reference_name must match the name of the prior pipeline step. The schema 
 ---
 
 ## Workflow Reference
+
 You can embed or invoke another workflow by referencing a workflow file or built-in workflow:
+
 - path (string): Points to a .json workflow file or "builtin:workflow_name".
 - arguments: Key/value pairs to pass into that sub-workflow.
 
 Example of calling the built-in `augment_prompt` workflow which uses a local LLM to augment a prompt:
+
 ```json
 {
   "name": "augment_prompt",
@@ -199,6 +210,7 @@ Example of calling the built-in `augment_prompt` workflow which uses a local LLM
 ## Results
 
 Each step can declare “result”, which controls how the step’s output is saved or serialized:
+
 - content_type (string): e.g., "image/png", "video/mp4", or "audio/wav".
 - save (boolean): Whether to save the output to disk (defaults to true).
 - file_base_name (string): The base of the filename used if saving.
@@ -207,6 +219,7 @@ Each step can declare “result”, which controls how the step’s output is sa
 If the step omits the result, it will not be serialized but is usabled by subsequent steps.
 
 Example:
+
 ```json
 {
   "id": "FluxLogo",
@@ -230,6 +243,48 @@ Example:
 
 The file name will be auto-generated based on the workflow is and steps. The file name can be configured with the `file_base_name` property of the result.
 
+### Passing Results Between Steps
+
+Steps are run in the order they appear in the json. Once run, the output of a step can be referenced in subsequent steps using the "previous_result:" prefix. This allows you to chain together multiple steps, passing the output of one step as the input to another.
+
+The name of the step is the reference to its result. In theis exmaple `logo` is the step name and the result of this step can be referenced as `previous_result:logo`:
+
+```json
+{
+  "variables": {
+    "prompt": "An eco-friendly crypto currency logo"
+  },
+  "id": "FluxLogo",
+  "steps": [
+    {
+      "name": "logo",
+      "workflow": {
+        "path": "./FluxLora.json",
+        "arguments": {
+          "prompt": "variable:prompt",
+          "lora": "Shakker-Labs/FLUX.1-dev-LoRA-Logo-Design"
+        }
+      },
+      "result": {
+        "content_type": "image/jpeg"
+      }
+    },
+    {
+      "name": "remove_background",
+      "task": {
+        "command": "remove_background",
+        "arguments": {
+          "image": "previous_result:logo"
+        }
+      },
+      "result": {
+        "content_type": "image/png"
+      }
+    }
+  ]
+}
+```
+
 ---
 
 ## Variables
@@ -241,6 +296,7 @@ Variables can be declared in a workflow that specify configurable properties of 
 Once declared for a workflow, variables are references using the "variable:" prefix. To be well formed json the reference must be a string even if the variable is not. The proper type will be assigned when the variable is de-referenced.
 
 Example of declaring and referencing variables:
+
 ```json
 {
   "variables": {
@@ -328,17 +384,20 @@ Below is a minimal example showing how the schema might be used in a real workfl
   ]
 }
 ```
+
 ## Explanation:
+
 Give the workflow a unique “id” and optionally define “variables”.
 Define a pipeline in the first step, specifying minimal required fields.
 Reference that pipeline in a second step, changing the prompt.
 Store the final result with a specified content_type and base filename.
----
-## Further Details
-• The “arguments” objects throughout the schema allow freeform key/value data passing (supports strings, numbers, objects, arrays, booleans).
-• The schema supports advanced usage like controlnet, LoRA, IP-Adapter, and more. These must appear under the correct pipeline subfields if you need them.
-• Use “steps” to chain together multiple tasks/pipelines/subworkflows.
-• Each step is validated against the “step” schema (one of [task, pipeline, pipeline_reference, workflow] must be present).
-• The “required” clauses in the schema ensure that you provide enough information to run your pipeline or workflow step.
-This overview should help you craft valid JSON documents that the diffusers-workflow engine can consume and execute. Check the sch
 
+---
+
+## Further Details
+
+- The “arguments” objects throughout the schema allow freeform key/value data passing (supports strings, numbers, objects, arrays, booleans).
+- The schema supports advanced usage like controlnet, LoRA, IP-Adapter, and more. These must appear under the correct pipeline subfields if you need them.
+- Use “steps” to chain together multiple tasks/pipelines/subworkflows.
+- Each step is validated against the “step” schema (one of [task, pipeline, pipeline_reference, workflow] must be present).
+- The “required” clauses in the schema ensure that you provide enough information to run your pipeline or workflow step.
