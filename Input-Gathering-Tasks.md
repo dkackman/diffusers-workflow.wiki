@@ -13,6 +13,12 @@ Tasks that collect inputs to feed into workflows
 - **Raises**: 
   - `ValueError`: If no images are found.
 
+### gather_inputs
+- **Description**: Gathers input arguments for passing to the next task. This is useful for declaring an array of prompts or other arguments to multiplex a pipeline over.
+- **Arguments**: 
+  - `kwargs`: A dictionary of input arguments.
+- **Returns**: The input arguments unchanged.
+
 ### gather_videos
 - **Description**: Gathers videos from local files and/or URLs.
 - **Arguments**: 
@@ -21,12 +27,6 @@ Tasks that collect inputs to feed into workflows
 - **Returns**: A list of loaded videos.
 - **Raises**: 
   - `ValueError`: If no videos are found.
-
-### gather_inputs
-- **Description**: Gathers input arguments for passing to the next task.
-- **Arguments**: 
-  - `kwargs`: A dictionary of input arguments.
-- **Returns**: The input arguments unchanged.
 
 ## Notes
 - The `gather_images` and `gather_videos` functions utilize logging to provide detailed information about the loading process, including any errors encountered.
