@@ -1,5 +1,3 @@
-# Advanced Topics
-
 ## Fetching External Resources
 
 ### Models, Adapters, Checkpoints etc
