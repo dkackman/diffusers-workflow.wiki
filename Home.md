@@ -168,6 +168,7 @@ If you define a pipeline in one step, you can reference it in another with “pi
   ]
 }
 ```
+
 Here, reference_name must match the name of the prior pipeline step. The schema also allows you to override arguments (or add new ones) that will be applied for this usage of the pipeline.
 
 ---
@@ -194,29 +195,40 @@ Example of calling the built-in `augment_prompt` workflow which uses a local LLM
 ```
 
 ---
+
 ## Results
+
 Each step can declare “result”, which controls how the step’s output is saved or serialized:
-• content_type (string): e.g., "image/png", "video/mp4", or "audio/wav".
-• save (boolean): Whether to save the output to disk (defaults to true).
-• file_base_name (string): The base of the filename used if saving.
-• fps, samplerate: For video or audio outputs.
+- content_type (string): e.g., "image/png", "video/mp4", or "audio/wav".
+- save (boolean): Whether to save the output to disk (defaults to true).
+- file_base_name (string): The base of the filename used if saving.
+- fps, samplerate: For video or audio outputs.
+
+If the step omits the result, it will not be serialized but is usabled by subsequent steps.
+
 Example:
 ```json
 {
-  "name": "generate_final_image",
-  "task": {
-    "command": "txt2img",
-    "arguments": {
-      "prompt": "A fantasy style painting of a flower field",
-      "num_inference_steps": 25
+  "id": "FluxLogo",
+  "steps": [
+    {
+      "name": "logo",
+      "workflow": {
+        "path": "./FluxLora.json",
+        "arguments": {
+          "prompt": "variable:prompt",
+          "lora": "Shakker-Labs/FLUX.1-dev-LoRA-Logo-Design"
+        }
+      },
+      "result": {
+        "content_type": "image/jpeg"
+      }
     }
-  },
-  "result": {
-    "content_type": "image/png",
-    "file_base_name": "flower_field"
-  }
+  ]
 }
 ```
+
+The file name will be auto-generated.
 ---
 Putting It All Together
 Below is a minimal example showing how the schema might be used in a real workflow:
