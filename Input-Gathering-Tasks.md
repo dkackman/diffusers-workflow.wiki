@@ -1,6 +1,6 @@
 # Gathering Functions Documentation
 
-Tasks that collect inputs to feed into workflows
+These tasks are used to fetch inputs to a workflow such as local files, online images, or other arrays of arguments.
 
 ## Tasks
 
