@@ -52,6 +52,12 @@ A “task” object instructs the workflow engine to run a certain command, opti
 - arguments: Key/value pairs that configure that command.
 - inputs (optional): An array of dynamic or previously fetched data references.
 
+There are a number of built-in tasks for
+
+- [Manipulating images](https://github.com/dkackman/diffusers-workflow/wiki/Image-Processing-Tasks) (these include controlnet pre-processors)
+- [Working with videos](https://github.com/dkackman/diffusers-workflow/wiki/Video-Processing-Tasks)
+- [Gathering inputs](https://github.com/dkackman/diffusers-workflow/wiki/Input-Gathering-Tasks)
+
 Example of a step running a task:
 ```json
 {
