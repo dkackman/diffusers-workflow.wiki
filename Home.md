@@ -5,7 +5,7 @@ A workflow JSON must conform to this top-level structure:
 - id (string): A unique identifier for your workflow.
 - variables (optional): An object matching the “arguments” schema, used to store global variables used by the workflow.
 - seed (optional): Default random seed (integer) for the entire workflow.
-- steps (array): An ordered list of steps defining what is done in the workflow. Each step is validated against the “step” definition.
+- steps (array): An ordered list of steps defining what is done in the workflow.
 
 At a minimum, your JSON must include “id” and “steps”.
 
@@ -79,7 +79,7 @@ Example of a step running a task:
 
 A “pipeline” step sets up a diffusers pipeline (or possibly a pipeline-like object) with specific components, such as a scheduler, model, and other parameters. You must at least define:
 
-- configuration (following “pipeline_configuration”)
+- configuration 
 - from_pretrained_arguments (defines how to load the pipeline from pretrained resources)
 - arguments (arbitrary key/value settings)
 
@@ -89,7 +89,9 @@ It can also declare sub-components:
 - model, vae, unet, text_encoder, etc.: Points to separate pipeline components (again potentially loaded from pretrained arguments).
 - controlnet, loras, ip_adapter: Specialized optional fields for advanced usage.
 - seed: If you need a unique seed for this pipeline.
+
 Example of a pipeline step:
+
 ```json
 {
   "id": "test_job",
@@ -123,6 +125,7 @@ Once defined, this pipeline can be referenced in subsequent steps by name.
 
 ## Pipeline Reference
 If you define a pipeline in one step, you can reference it in another with “pipeline_reference”. Pipeline reference are specialized cases where a workflow requires the same pipeline instance for subsequent operations. RF Inversion and microsoft.Florence-2 is an examples:
+
 ```json
 {
   "id": "describe_image",
@@ -397,6 +400,7 @@ Below is a minimal example showing how the schema might be used in a real workfl
 
 ## Further Details
 
+- Refer to the [workflow json schema](https://github.com/dkackman/diffusers-workflow/blob/master/dw/workflow_schema.json) for more details about the structure and properties of objects.
 - The “arguments” objects throughout the schema allow freeform key/value data passing (supports strings, numbers, objects, arrays, booleans).
 - The schema supports advanced usage like controlnet, LoRA, IP-Adapter, and more. These must appear under the correct pipeline subfields if you need them.
 - Use “steps” to chain together multiple tasks/pipelines/subworkflows.
