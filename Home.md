@@ -228,10 +228,68 @@ Example:
 }
 ```
 
-The file name will be auto-generated.
+The file name will be auto-generated based on the workflow is and steps. The file name can be configured with the `file_base_name` property of the result.
+
 ---
-Putting It All Together
+
+## Variables
+
+Variables can be declared in a workflow that specify configurable properties of the workflow. These can then be set on the command line or, when using workflow references, passed from parent to child workflows.
+
+### Referencing Variables
+
+Once declared for a workflow, variables are references using the "variable:" prefix. To be well formed json the reference must be a string even if the variable is not. The proper type will be assigned when the variable is de-referenced.
+
+Example of declaring and referencing variables:
+```json
+{
+  "variables": {
+    "prompt": "Isometric 3D, a 3D model of a tropical island is displayed on a light blue backdrop. The island features a small body of water, surrounded by gray rocks and green grass. There are palm trees and small bushes scattered throughout the island, adding a pop of color to the scene.",
+    "lora": "strangerzonehf/Flux-Isometric-3D-LoRA",
+    "num_images_per_prompt": 1,
+    "num_inference_steps": 25,
+    "guidance_scale": 3.5
+  },
+  "id": "FluxLora",
+  "steps": [
+    {
+      "name": "image_generation",
+      "pipeline": {
+        "configuration": {
+          "pipeline_type": "FluxPipeline",
+          "offload": "sequential"
+        },
+        "from_pretrained_arguments": {
+          "model_name": "black-forest-labs/FLUX.1-dev",
+          "torch_dtype": "torch.bfloat16"
+        },
+        "loras": [
+          {
+            "model_name": "variable:lora"
+          }
+        ],
+        "arguments": {
+          "prompt": "variable:prompt",
+          "guidance_scale": "variable:guidance_scale",
+          "num_inference_steps": "variable:num_inference_steps",
+          "num_images_per_prompt": "variable:num_images_per_prompt",
+          "max_sequence_length": 512
+        }
+      }
+    }
+  ]
+}
+
+```
+
+Notice that this is the same workflow used by the logo example above. Child workflows allow you to reuse the same step structure but with very different inputs and results.
+
+---
+
+## Putting It All Together
+
 Below is a minimal example showing how the schema might be used in a real workflow:
+
 ```json
 {
   "id": "example_workflow",
