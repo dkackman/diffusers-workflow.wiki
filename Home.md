@@ -1,2 +1,201 @@
-Welcome to the diffusers-workflow wiki!
+# Overview
+A workflow JSON must conform to this top-level structure:
+• id (string): A unique identifier for your workflow.
+• variables (optional): An object matching the “arguments” schema, used to store global variables used by the workflow.
+• seed (optional): Default random seed (integer) for the entire workflow.
+• steps (array): An ordered list of steps defining what is done in the workflow. Each step is validated against the “step” definition.
+At a minimum, your JSON must include “id” and “steps”.
+Example (simplified):
+```json
+{
+  "id": "my_workflow",
+  "steps": [
+    {
+      "name": "initial_step",
+      "task": {
+        "command": "txt2img",
+        "arguments": {
+          "prompt": "A cozy cabin in the woods, at sunrise."
+        }
+      }
+    }
+  ]
+}
+```
+---
+## Steps
+Each step is one of:
+• A step that runs a “task”
+• A step that defines a “pipeline”
+• A step that references a pipeline by name (“pipeline_reference”)
+• A step that references or runs another workflow (“workflow”)
+Common Step Fields
+• name (string): A user-chosen name for the step.
+• seed (optional): Random seed (integer) for the step.
+• result (optional): An object describing how the output of this step is saved or returned.
+Running a Task
+A “task” object instructs the workflow engine to run a certain command, optionally passing it arguments or inputs.
+• command (string): Typically a built-in operation like "txt2img", "img2img", etc.
+• arguments: Key/value pairs that configure that command.
+• inputs (optional): An array of dynamic or previously fetched data references.
+Example of a step running a task:
+```json
+{
+  "name": "generate_initial_image",
+  "task": {
+    "command": "txt2img",
+    "arguments": {
+      "prompt": "a beautiful landscape with mountains",
+      "num_inference_steps": 50
+    }
+  }
+}
+```
+---
+## Pipelines
+A “pipeline” step sets up a Diffusers pipeline (or possibly a pipeline-like object) with specific components, such as a scheduler, model, and other parameters. You must at least define:
+• configuration (following “pipeline_configuration”)
+• from_pretrained_arguments (defines how to load the pipeline from pretrained resources)
+• arguments (arbitrary key/value settings)
+It can also declare sub-components:
+• scheduler: Switch out the default scheduler for something else.
+• model, vae, unet, text_encoder, etc.: Points to separate pipeline components (again potentially loaded from pretrained arguments).
+• controlnet, loras, ip_adapter: Specialized optional fields for advanced usage.
+• seed: If you need a unique seed for this pipeline.
+Example of a pipeline step:
+```json
+{
+  "name": "build_landscape_pipeline",
+  "pipeline": {
+    "configuration": {
+      "pipeline_type": "StableDiffusionPipeline"
+    },
+    "from_pretrained_arguments": {
+      "model_name": "CompVis/stable-diffusion-v1-4"
+    },
+    "model": {
+      "configuration": {
+        "pipeline_type": "AutoencoderKL"
+      },
+      "from_pretrained_arguments": {
+        "model_name": "some-other-model"
+      }
+    },
+    "arguments": {
+      "guidance_scale": 7.5
+    }
+  }
+}
+```
+Once defined, this pipeline can be referenced in subsequent steps by name.
+---
+## Pipeline Reference
+If you define a pipeline in one step, you can reference it in another with “pipeline_reference”:
+```json
+{
+  "name": "reuse_pipeline_to_generate_variation",
+  "pipeline_reference": {
+    "reference_name": "build_landscape_pipeline",
+    "arguments": {
+      "prompt": "A lush forest at sunrise"
+    }
+  }
+}
+```
+Here, reference_name must match the name of the prior step. The schema also allows you to override arguments (or add new ones) that will be applied for this usage of the pipeline.
+---
+## Workflow Reference
+You can embed or invoke another workflow by referencing a workflow file or built-in workflow:
+• path (string): Points to a .json workflow file or "builtin:workflow_name".
+• arguments: Key/value pairs to pass into that sub-workflow.
+Example:
+```json
+{
+  "name": "run_subworkflow",
+  "workflow": {
+    "path": "builtin:image_processing",
+    "arguments": {
+      "input_image": "mock.jpg"
+    }
+  }
+}
+```
+---
+## Results
+Each step can declare “result”, which controls how the step’s output is saved or serialized:
+• content_type (string): e.g., "image/png", "video/mp4", or "audio/wav".
+• save (boolean): Whether to save the output to disk (defaults to true).
+• file_base_name (string): The base of the filename used if saving.
+• fps, samplerate: For video or audio outputs.
+Example:
+```json
+{
+  "name": "generate_final_image",
+  "task": {
+    "command": "txt2img",
+    "arguments": {
+      "prompt": "A fantasy style painting of a flower field",
+      "num_inference_steps": 25
+    }
+  },
+  "result": {
+    "content_type": "image/png",
+    "file_base_name": "flower_field"
+  }
+}
+```
+---
+Putting It All Together
+Below is a minimal example showing how the schema might be used in a real workflow:
+```json
+{
+  "id": "example_workflow",
+  "variables": {
+    "my_global_prompt": "A stylish futuristic city"
+  },
+  "seed": 12345,
+  "steps": [
+    {
+      "name": "init_pipeline",
+      "pipeline": {
+        "configuration": {
+          "pipeline_type": "StableDiffusionPipeline"
+        },
+        "from_pretrained_arguments": {
+          "model_name": "runwayml/stable-diffusion-v1-5"
+        },
+        "arguments": {
+          "guidance_scale": 7
+        }
+      }
+    },
+    {
+      "name": "generate_image",
+      "pipeline_reference": {
+        "reference_name": "init_pipeline",
+        "arguments": {
+          "prompt": "${my_global_prompt}, with neon lights"
+        }
+      },
+      "result": {
+        "content_type": "image/png",
+        "file_base_name": "my_sci_fi_city"
+      }
+    }
+  ]
+}
+```
+## Explanation:
+Give the workflow a unique “id” and optionally define “variables”.
+Define a pipeline in the first step, specifying minimal required fields.
+Reference that pipeline in a second step, changing the prompt.
+Store the final result with a specified content_type and base filename.
+---
+## Further Details
+• The “arguments” objects throughout the schema allow freeform key/value data passing (supports strings, numbers, objects, arrays, booleans).
+• The schema supports advanced usage like controlnet, LoRA, IP-Adapter, and more. These must appear under the correct pipeline subfields if you need them.
+• Use “steps” to chain together multiple tasks/pipelines/subworkflows.
+• Each step is validated against the “step” schema (one of [task, pipeline, pipeline_reference, workflow] must be present).
+• The “required” clauses in the schema ensure that you provide enough information to run your pipeline or workflow step.
+This overview should help you craft valid JSON documents that the diffusers-workflow engine can consume and execute. Check the sch
 
