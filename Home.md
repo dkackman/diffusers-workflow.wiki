@@ -61,7 +61,7 @@ Example of a step running a task:
 ```
 ---
 ## Pipelines
-A “pipeline” step sets up a Diffusers pipeline (or possibly a pipeline-like object) with specific components, such as a scheduler, model, and other parameters. You must at least define:
+A “pipeline” step sets up a diffusers pipeline (or possibly a pipeline-like object) with specific components, such as a scheduler, model, and other parameters. You must at least define:
 - configuration (following “pipeline_configuration”)
 - from_pretrained_arguments (defines how to load the pipeline from pretrained resources)
 - arguments (arbitrary key/value settings)
@@ -77,7 +77,7 @@ Example of a pipeline step:
   "id": "test_job",
   "steps": [
     {
-      "name": "main",
+      "name": "apple_image_pipeline",
       "pipeline": {
         "configuration": {
           "pipeline_type": "StableDiffusionPipeline"
@@ -96,20 +96,70 @@ Example of a pipeline step:
       }
     }
   ]
-}```
+}
+```
+
 Once defined, this pipeline can be referenced in subsequent steps by name.
 ---
 ## Pipeline Reference
-If you define a pipeline in one step, you can reference it in another with “pipeline_reference”:
+If you define a pipeline in one step, you can reference it in another with “pipeline_reference”. Pipeline reference are specialized cases where a workflow requires the same pipeline instance for subsequent operations. RF Inversion and microsoft.Florence-2 is an examples:
 ```json
 {
-  "name": "reuse_pipeline_to_generate_variation",
-  "pipeline_reference": {
-    "reference_name": "build_landscape_pipeline",
-    "arguments": {
-      "prompt": "A lush forest at sunrise"
+  "id": "describe_image",
+  "steps": [
+    {
+      "name": "desscribe_image_processor",
+      "pipeline": {
+        "configuration": {
+          "pipeline_type": "transformers.AutoProcessor",
+          "no_generator": true
+        },
+        "from_pretrained_arguments": {
+          "model_name": "microsoft/Florence-2-large",
+          "trust_remote_code": true
+        },
+        "arguments": {
+          "text": "<DETAILED_CAPTION>",
+          "images": {
+             "location: "https://pbs.twimg.com/media/GfFrodVWkAABXxy?format=jpg&name=medium"
+          },
+          "return_tensors": "pt"
+        }
+      }
+    },
+    {
+      "name": "describe_image_model",
+      "pipeline": {
+        "configuration": {
+          "pipeline_type": "transformers.AutoModelForCausalLM",
+          "no_generator": true,
+          "generate": true
+        },
+        "from_pretrained_arguments": {
+          "model_name": "microsoft/Florence-2-large",
+          "trust_remote_code": true
+        },
+        "arguments": {
+          "input_ids": "previous_result:desscribe_image_processor.input_ids",
+          "pixel_values": "previous_result:desscribe_image_processor.pixel_values",
+          "max_new_tokens": 4096,
+          "num_beams": 3,
+          "do_sample": false
+        }
+      }
+    },
+    {
+      "name": "decode_image_description",
+      "task": {
+        "command": "batch_decode_post_process",
+        "pipeline_reference": "desscribe_image_processor",
+        "arguments": {
+          "generated_ids": "previous_result:describe_image_model.generated_ids",
+          "task": "<DETAILED_CAPTION>"
+        }
+      }
     }
-  }
+  ]
 }
 ```
 Here, reference_name must match the name of the prior step. The schema also allows you to override arguments (or add new ones) that will be applied for this usage of the pipeline.
