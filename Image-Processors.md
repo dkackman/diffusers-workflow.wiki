@@ -2,7 +2,7 @@
 
 These are the image tasks that can be used as pre and post processors.
 
-## Processor Types
+## Tasks
 
 ### get_image_size
 - **Description**: Returns the dimensions of the image.
