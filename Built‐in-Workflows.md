@@ -1,3 +1,3 @@
-# Describe Image
+## Describe Image
 
-# Augment Prompt
+## Augment Prompt
