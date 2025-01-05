@@ -25,7 +25,9 @@ Example (simplified):
   ]
 }
 ```
+
 ---
+
 ## Steps
 Each step is one of:
 
@@ -59,7 +61,9 @@ Example of a step running a task:
   }
 }
 ```
+
 ---
+
 ## Pipelines
 A “pipeline” step sets up a diffusers pipeline (or possibly a pipeline-like object) with specific components, such as a scheduler, model, and other parameters. You must at least define:
 - configuration (following “pipeline_configuration”)
@@ -100,7 +104,9 @@ Example of a pipeline step:
 ```
 
 Once defined, this pipeline can be referenced in subsequent steps by name.
+
 ---
+
 ## Pipeline Reference
 If you define a pipeline in one step, you can reference it in another with “pipeline_reference”. Pipeline reference are specialized cases where a workflow requires the same pipeline instance for subsequent operations. RF Inversion and microsoft.Florence-2 is an examples:
 ```json
@@ -162,24 +168,31 @@ If you define a pipeline in one step, you can reference it in another with “pi
   ]
 }
 ```
-Here, reference_name must match the name of the prior step. The schema also allows you to override arguments (or add new ones) that will be applied for this usage of the pipeline.
+Here, reference_name must match the name of the prior pipeline step. The schema also allows you to override arguments (or add new ones) that will be applied for this usage of the pipeline.
+
 ---
+
 ## Workflow Reference
 You can embed or invoke another workflow by referencing a workflow file or built-in workflow:
-• path (string): Points to a .json workflow file or "builtin:workflow_name".
-• arguments: Key/value pairs to pass into that sub-workflow.
-Example:
+- path (string): Points to a .json workflow file or "builtin:workflow_name".
+- arguments: Key/value pairs to pass into that sub-workflow.
+
+Example of calling the built-in `augment_prompt` workflow which uses a local LLM to augment a prompt:
 ```json
 {
-  "name": "run_subworkflow",
+  "name": "augment_prompt",
   "workflow": {
-    "path": "builtin:image_processing",
+    "path": "builtin:augment_prompt.json",
     "arguments": {
-      "input_image": "mock.jpg"
+      "prompt": "a picture of a happy puppy"
     }
+  },
+  "result": {
+    "content_type": "text/plain"
   }
 }
 ```
+
 ---
 ## Results
 Each step can declare “result”, which controls how the step’s output is saved or serialized:
