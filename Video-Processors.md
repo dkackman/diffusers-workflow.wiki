@@ -2,7 +2,7 @@
 
 These are the video pre and post processors.
 
-## Processor Types
+## Tasks
 
 ### get_frame
 - **Description**: Retrieves a specific frame from the video.
