@@ -135,7 +135,7 @@ If you define a pipeline in one step, you can reference it in another with “pi
         "arguments": {
           "text": "<DETAILED_CAPTION>",
           "images": {
-             "location: "https://pbs.twimg.com/media/GfFrodVWkAABXxy?format=jpg&name=medium"
+             "location": "https://pbs.twimg.com/media/GfFrodVWkAABXxy?format=jpg&name=medium"
           },
           "return_tensors": "pt"
         }
@@ -348,32 +348,34 @@ Below is a minimal example showing how the schema might be used in a real workfl
 
 ```json
 {
-  "id": "example_workflow",
   "variables": {
-    "my_global_prompt": "A stylish futuristic city"
+    "prompt": "A stylish futuristic city",
+    "num_images_per_prompt": 1,
+    "num_inference_steps": 15,
+    "width": 768,
+    "height": 768
   },
-  "seed": 12345,
+  "id": "sd35",
   "steps": [
     {
-      "name": "init_pipeline",
+      "name": "main",
       "pipeline": {
         "configuration": {
-          "pipeline_type": "StableDiffusionPipeline"
+          "pipeline_type": "StableDiffusion3Pipeline",
+          "offload": "sequential"
         },
         "from_pretrained_arguments": {
-          "model_name": "runwayml/stable-diffusion-v1-5"
+          "model_name": "stabilityai/stable-diffusion-3.5-large",
+          "torch_dtype": "torch.bfloat16"
         },
         "arguments": {
-          "guidance_scale": 7
-        }
-      }
-    },
-    {
-      "name": "generate_image",
-      "pipeline_reference": {
-        "reference_name": "init_pipeline",
-        "arguments": {
-          "prompt": "${my_global_prompt}, with neon lights"
+          "prompt": "variable:prompt",
+          "num_inference_steps": "variable:num_inference_steps",
+          "guidance_scale": 4.5,
+          "max_sequence_length": 512,
+          "num_images_per_prompt": "variable:num_images_per_prompt",
+          "width": "variable:width",
+          "height": "variable:height"
         }
       },
       "result": {
@@ -384,13 +386,6 @@ Below is a minimal example showing how the schema might be used in a real workfl
   ]
 }
 ```
-
-## Explanation:
-
-Give the workflow a unique “id” and optionally define “variables”.
-Define a pipeline in the first step, specifying minimal required fields.
-Reference that pipeline in a second step, changing the prompt.
-Store the final result with a specified content_type and base filename.
 
 ---
 
