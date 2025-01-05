@@ -1,21 +1,24 @@
 # Overview
 A workflow JSON must conform to this top-level structure:
-• id (string): A unique identifier for your workflow.
-• variables (optional): An object matching the “arguments” schema, used to store global variables used by the workflow.
-• seed (optional): Default random seed (integer) for the entire workflow.
-• steps (array): An ordered list of steps defining what is done in the workflow. Each step is validated against the “step” definition.
+
+- id (string): A unique identifier for your workflow.
+- variables (optional): An object matching the “arguments” schema, used to store global variables used by the workflow.
+- seed (optional): Default random seed (integer) for the entire workflow.
+- steps (array): An ordered list of steps defining what is done in the workflow. Each step is validated against the “step” definition.
+
 At a minimum, your JSON must include “id” and “steps”.
+
 Example (simplified):
 ```json
 {
   "id": "my_workflow",
   "steps": [
-    {
-      "name": "initial_step",
-      "task": {
-        "command": "txt2img",
-        "arguments": {
-          "prompt": "A cozy cabin in the woods, at sunrise."
+      {
+        "name": "input_images",
+        "task": {
+           "command": "gather_images",
+           "arguments": {
+             "glob": "./test_images/*.jpg"
         }
       }
     }
@@ -25,14 +28,17 @@ Example (simplified):
 ---
 ## Steps
 Each step is one of:
-• A step that runs a “task”
-• A step that defines a “pipeline”
-• A step that references a pipeline by name (“pipeline_reference”)
-• A step that references or runs another workflow (“workflow”)
+
+- A step that runs a “task”
+- A step that defines a “pipeline”
+- A step that references a pipeline by name (“pipeline_reference”)
+- A step that references or runs another workflow (“workflow”)
+
 Common Step Fields
-• name (string): A user-chosen name for the step.
-• seed (optional): Random seed (integer) for the step.
-• result (optional): An object describing how the output of this step is saved or returned.
+- name (string): A user-chosen name for the step.
+- seed (optional): Random seed (integer) for the step.
+- result (optional): An object describing how the output of this step is saved or returned.
+
 Running a Task
 A “task” object instructs the workflow engine to run a certain command, optionally passing it arguments or inputs.
 • command (string): Typically a built-in operation like "txt2img", "img2img", etc.
