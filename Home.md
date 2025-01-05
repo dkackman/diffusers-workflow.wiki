@@ -34,25 +34,27 @@ Each step is one of:
 - A step that references a pipeline by name (“pipeline_reference”)
 - A step that references or runs another workflow (“workflow”)
 
-Common Step Fields
+### Common Step Fields
 - name (string): A user-chosen name for the step.
 - seed (optional): Random seed (integer) for the step.
 - result (optional): An object describing how the output of this step is saved or returned.
 
-Running a Task
+### Running a Task
 A “task” object instructs the workflow engine to run a certain command, optionally passing it arguments or inputs.
-• command (string): Typically a built-in operation like "txt2img", "img2img", etc.
-• arguments: Key/value pairs that configure that command.
-• inputs (optional): An array of dynamic or previously fetched data references.
+- command (string): A built-in operation like "gather_images", "resize_center_crop", etc.
+- arguments: Key/value pairs that configure that command.
+- inputs (optional): An array of dynamic or previously fetched data references.
+
 Example of a step running a task:
 ```json
 {
-  "name": "generate_initial_image",
+  "name": "resize",
   "task": {
-    "command": "txt2img",
+    "command": "resize_center_crop",
     "arguments": {
-      "prompt": "a beautiful landscape with mountains",
-      "num_inference_steps": 50
+      "image": "previous_result:input_images",
+      "height": 768,
+      "width": 768
     }
   }
 }
@@ -60,39 +62,41 @@ Example of a step running a task:
 ---
 ## Pipelines
 A “pipeline” step sets up a Diffusers pipeline (or possibly a pipeline-like object) with specific components, such as a scheduler, model, and other parameters. You must at least define:
-• configuration (following “pipeline_configuration”)
-• from_pretrained_arguments (defines how to load the pipeline from pretrained resources)
-• arguments (arbitrary key/value settings)
+- configuration (following “pipeline_configuration”)
+- from_pretrained_arguments (defines how to load the pipeline from pretrained resources)
+- arguments (arbitrary key/value settings)
+
 It can also declare sub-components:
-• scheduler: Switch out the default scheduler for something else.
-• model, vae, unet, text_encoder, etc.: Points to separate pipeline components (again potentially loaded from pretrained arguments).
-• controlnet, loras, ip_adapter: Specialized optional fields for advanced usage.
-• seed: If you need a unique seed for this pipeline.
+- scheduler: Switch out the default scheduler for something else.
+- model, vae, unet, text_encoder, etc.: Points to separate pipeline components (again potentially loaded from pretrained arguments).
+- controlnet, loras, ip_adapter: Specialized optional fields for advanced usage.
+- seed: If you need a unique seed for this pipeline.
 Example of a pipeline step:
 ```json
 {
-  "name": "build_landscape_pipeline",
-  "pipeline": {
-    "configuration": {
-      "pipeline_type": "StableDiffusionPipeline"
-    },
-    "from_pretrained_arguments": {
-      "model_name": "CompVis/stable-diffusion-v1-4"
-    },
-    "model": {
-      "configuration": {
-        "pipeline_type": "AutoencoderKL"
+  "id": "test_job",
+  "steps": [
+    {
+      "name": "main",
+      "pipeline": {
+        "configuration": {
+          "pipeline_type": "StableDiffusionPipeline"
+        },
+        "from_pretrained_arguments": {
+          "model_name": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+          "torch_dtype": "torch.float16"
+        },
+        "arguments": {
+          "prompt": "an apple falling far form the tree",
+          "num_inference_steps": 25
+        }
       },
-      "from_pretrained_arguments": {
-        "model_name": "some-other-model"
+      "result": {
+        "content_type": "image/jpeg"
       }
-    },
-    "arguments": {
-      "guidance_scale": 7.5
     }
-  }
-}
-```
+  ]
+}```
 Once defined, this pipeline can be referenced in subsequent steps by name.
 ---
 ## Pipeline Reference
