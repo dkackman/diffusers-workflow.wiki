@@ -2,11 +2,15 @@
 
 ## Fetching External Resources
 
-### Models, Adapters, Quantizations etc
+### Models, Adapters, Checkpoints etc
 
 ### Files
 
 ### Online Images and Videos
+
+## Structuring Arguments
+
+## Multiplexing Results
 
 ## Customizing Pipeline Components
 
