@@ -48,6 +48,7 @@ Each step is one of:
 ### Running a Task
 
 A `task` object instructs the workflow engine to run a certain command, optionally passing it arguments or inputs.
+
 - `command` (string): A built-in operation like `gather_images`, `resize_center_crop`, etc.
 - `arguments`: Key/value pairs that configure that command.
 - `inputs` (optional): An array of dynamic or previously fetched data references.
@@ -59,6 +60,7 @@ There are a number of built-in tasks for
 - [Gathering inputs](https://github.com/dkackman/diffusers-workflow/wiki/Input-Gathering-Tasks)
 
 Example of a step running a task:
+
 ```json
 {
   "name": "resize",
@@ -79,7 +81,7 @@ Example of a step running a task:
 
 A `pipeline` step sets up a diffusers pipeline (or possibly a pipeline-like object) with specific components, such as a scheduler, model, and other parameters. You must at least define:
 
-- `configuration` 
+- `configuration`
 - `from_pretrained_arguments` (defines how to load the pipeline from pretrained resources)
 - `arguments` (arbitrary key/value settings)
 
@@ -124,6 +126,7 @@ Once defined, this pipeline can be referenced in subsequent steps by name.
 ---
 
 ## Pipeline Reference
+
 If you define a pipeline in one step, you can reference it in another with `pipeline_reference`. Pipeline reference are specialized cases where a workflow requires the same pipeline instance for subsequent operations. RF Inversion and microsoft.Florence-2 is an examples:
 
 ```json
