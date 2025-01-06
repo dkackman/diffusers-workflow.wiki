@@ -72,7 +72,7 @@ Here's an example of using quantization config in a workflow file:
 
 #### BitsAndBytesConfig
 
-The `[BitsAndBytesConfig](https://huggingface.co/docs/diffusers/main/en/api/quantization#diffusers.BitsAndBytesConfig)` is used for 4-bit and 8-bit quantization using the [bitsandbytes library](https://github.com/bitsandbytes-foundation/bitsandbytes). Common arguments include:
+The [BitsAndBytesConfig](https://huggingface.co/docs/diffusers/main/en/api/quantization#diffusers.BitsAndBytesConfig) is used for 4-bit and 8-bit quantization using the [bitsandbytes library](https://github.com/bitsandbytes-foundation/bitsandbytes). Common arguments include:
 
 - `load_in_4bit`: Enable 4-bit quantization
 - `bnb_4bit_quant_type`: Quantization type (e.g., "nf4")
@@ -80,13 +80,13 @@ The `[BitsAndBytesConfig](https://huggingface.co/docs/diffusers/main/en/api/quan
 
 #### TorchAoConfig
 
-The `[TorchAoConfig](https://huggingface.co/docs/diffusers/main/en/api/quantization#diffusers.TorchAoConfig)` is used for 4-bit and 8-bit quantization using the [torchao library](https://github.com/pytorch/ao). Common arguments include:
+The [TorchAoConfig](https://huggingface.co/docs/diffusers/main/en/api/quantization#diffusers.TorchAoConfig) is used for 4-bit and 8-bit quantization using the [torchao library](https://github.com/pytorch/ao). Common arguments include:
 
 - `quant_type`: The type of quantization we want to use (e.g., "int4wo", "int4dq", "int8wo", "int8dq")
 
 #### GGUFQuantizationConfig
 
-The `[GGUFQuantizationConfig](https://huggingface.co/docs/diffusers/main/en/api/quantization#diffusers.GGUFQuantizationConfig)` is used for 4-bit and 8-bit quantization using the [gguf file format](https://huggingface.co/docs/hub/gguf). Common arguments include:
+The [GGUFQuantizationConfig](https://huggingface.co/docs/diffusers/main/en/api/quantization#diffusers.GGUFQuantizationConfig) is used for 4-bit and 8-bit quantization using the [gguf file format](https://huggingface.co/docs/hub/gguf). Common arguments include:
 
 - `compute_dtype`: This sets the computational type which might be different than the input type (e.g., torch.float32)
 
