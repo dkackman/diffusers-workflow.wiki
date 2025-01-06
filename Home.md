@@ -77,7 +77,7 @@ Example of a step running a task:
   "task": {
     "command": "resize_center_crop",
     "arguments": {
-      "image": "previous_result:input_images",
+      "image": "previous_result:flux",
       "height": 768,
       "width": 768
     }
