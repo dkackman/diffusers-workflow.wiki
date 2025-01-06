@@ -401,8 +401,6 @@ Below is a minimal example showing how the schema might be used in a real workfl
 ## Further Details
 
 - Refer to the [workflow json schema](https://github.com/dkackman/diffusers-workflow/blob/master/dw/workflow_schema.json) for more details about the structure and properties of objects.
-- The “arguments” objects throughout the schema allow freeform key/value data passing (supports strings, numbers, objects, arrays, booleans).
+- The “arguments” objects throughout the schema allow freeform key/value data passing (supports strings, numbers, objects, arrays, booleans). These are passed directly to the underlying pipeline, so what is valid or required is defined by the pipeline in question.
 - The schema supports advanced usage like controlnet, LoRA, IP-Adapter, and more. These must appear under the correct pipeline subfields if you need them.
 - Use “steps” to chain together multiple tasks/pipelines/subworkflows.
-- Each step is validated against the “step” schema (one of [task, pipeline, pipeline_reference, workflow] must be present).
-- The “required” clauses in the schema ensure that you provide enough information to run your pipeline or workflow step.
