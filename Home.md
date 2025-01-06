@@ -13,15 +13,25 @@ Example:
 
 ```json
 {
-  "id": "my_workflow",
+  "id": "FluxDev",
   "steps": [
-      {
-        "name": "input_images",
-        "task": {
-           "command": "gather_images",
-           "arguments": {
-             "glob": "./test_images/*.jpg"
+    {
+      "name": "flux",
+      "pipeline": {
+        "configuration": {
+          "pipeline_type": "FluxPipeline",
+          "offload": "sequential"
+        },
+        "from_pretrained_arguments": {
+          "model_name": "black-forest-labs/FLUX.1-dev",
+          "torch_dtype": "torch.bfloat16"
+        },
+        "arguments": {
+          "prompt": "a marmot wearing a hat"
         }
+      },
+      "result": {
+        "content_type": "image/jpeg"
       }
     }
   ]
