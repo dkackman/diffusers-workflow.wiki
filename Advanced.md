@@ -69,10 +69,10 @@ Here's an example of using quantization config in a workflow file:
 ### Common Config Types
 
 #### BitsAndBytesConfig
-The BitsAndBytesConfig is used for 4-bit and 8-bit quantization using the bitsandbytes library. Common arguments include:
-- load_in_4bit: Enable 4-bit quantization
-- bnb_4bit_quant_type: Quantization type (e.g., "nf4")
-- bnb_4bit_compute_dtype: Computation data type
+The `BitsAndBytesConfig` is used for 4-bit and 8-bit quantization using the bitsandbytes library. Common arguments include:
+- `load_in_4bit`: Enable 4-bit quantization
+- `bnb_4bit_quant_type`: Quantization type (e.g., "nf4")
+- `bnb_4bit_compute_dtype`: Computation data type
 
 #### TorchAoConfig
 
@@ -81,5 +81,5 @@ The BitsAndBytesConfig is used for 4-bit and 8-bit quantization using the bitsan
 ### Notes
 - Quantization config is optional for pipeline components
 - The `config_type` should be a valid configuration class (typically from transformers or diffusers)
-- Arguments are passed directly to the config_type constructor
+- Arguments are passed directly to the `config_type` constructor
 - Improper configuration may result in runtime errors when loading the model
