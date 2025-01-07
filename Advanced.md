@@ -6,11 +6,130 @@
 
 ### Online Images and Videos
 
-## Structuring Arguments
+## Configuring Pipelines and Components
 
-## Multiplexing Results
+Pipeline components can be configured in workflow JSON files to customize their behavior and performance characteristics. Components can be configured at both the pipeline level and individual component level.
 
-## Customizing Pipeline Components
+### Available Components
+
+The following components can be configured, assuming that they are used by a given pipeline:
+
+- transformer
+- vae (Variational Autoencoder)
+- unet
+- text_encoder
+- text_encoder_2
+- text_encoder_3
+- tokenizer
+- tokenizer_2
+- tokenizer_3
+- image_encoder
+- feature_extractor
+- model
+- controlnet
+
+### Component Configuration Structure
+
+Each component follows this basic structure:
+
+```json
+{
+    "configuration": {
+        "pipeline_type": "required.module.type"
+    },
+    "from_pretrained_arguments": {
+        "model_name": "model_id_or_path",
+        // other arguments...
+    },
+    "quantization_config": {
+        "configuration": {
+            "config_type": "quantization_type"
+        },
+        "arguments": {
+            // quantization specific arguments
+        }
+    }
+}
+```
+
+#### Required Fields
+
+- `configuration.pipeline_type`: The Python class path for the component
+- `from_pretrained_arguments`: Arguments for loading the pretrained model
+
+### Example Component Configuration
+
+Here's an example of configuring a VAE component with quantization:
+
+```json
+"vae": {
+    "configuration": {
+        "pipeline_type": "AutoencoderKLCogVideoX"
+    },
+    "quantization_config": {
+        "configuration": {
+            "config_type": "TorchAoConfig"
+        },
+        "arguments": {
+            "quant_type": "{int4wo}"
+        }
+    },
+    "from_pretrained_arguments": {
+        "model_name": "model_name_here",
+        "subfolder": "vae",
+        "torch_dtype": "torch.bfloat16"
+    }
+}
+```
+
+### Pipeline-Level Configuration Options
+
+The main pipeline can be configured with these options:
+
+```json
+"configuration": {
+    "pipeline_type": "required.pipeline.type",
+    "offload": "model|sequential",
+    "no_generator": true|false,
+    "do_not_send_to_device": true|false,
+    "vae": {
+        "enable_slicing": true|false,
+        "enable_tiling": true|false,
+        "set_memory_format": true|false
+    },
+    "unet": {
+        "enable_forward_chunking": true|false,
+        "set_memory_format": true|false
+    },
+    "shared_components": ["component_names"],
+    "reused_components": ["component_names"]
+}
+```
+
+#### Key Pipeline Configuration Options
+
+- `offload`: Controls CPU offloading strategy
+    - `model`: Enables model CPU offloading
+    - `sequential`: Enables sequential CPU offloading
+- `no_generator`: Disables random generator for pipelines that don't support it
+- vae settings:
+    - `enable_slicing`: Enables VAE slicing for memory efficiency
+    - `enable_tiling`: Enables VAE tiling for large images
+    - `set_memory_format`: Sets channels_last memory format
+- unet settings:
+    - `enable_forward_chunking`: Enables forward pass chunking
+    - `set_memory_format`: Sets channels_last memory format
+- Component sharing:
+    - `shared_components`: List of components to share with other pipelines
+    - `reused_components`: List of components to reuse from previous pipelines
+
+### Best Practices
+
+1. Use CPU offloading when working with large models that don't fit in GPU memory
+2. Enable VAE slicing/tiling for processing large images
+3. Share components between pipeline steps when possible to reduce memory usage
+4. Consider quantization for large models to reduce memory footprint
+5. Use appropriate memory formats for your use case
 
 ## Model Quantization
 
@@ -96,3 +215,5 @@ The [GGUFQuantizationConfig](https://huggingface.co/docs/diffusers/main/en/api/q
 - The `config_type` should be a valid configuration class (typically from transformers or diffusers)
 - Arguments are passed directly to the `config_type` constructor
 - Improper configuration may result in runtime errors when loading the model
+
+## Multiplexing Results
