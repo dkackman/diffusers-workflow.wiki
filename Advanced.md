@@ -35,7 +35,7 @@ Each component follows this basic structure:
 ```json
 {
     "configuration": {
-        "pipeline_type": "required.module.type"
+        "component_type": "required.module.type"
     },
     "from_pretrained_arguments": {
         "model_name": "model_id_or_path",
@@ -54,7 +54,7 @@ Each component follows this basic structure:
 
 #### Required Fields
 
-- `configuration.pipeline_type`: The Python class path for the component
+- `configuration.component_type`: The Python class path for the component
 - `from_pretrained_arguments`: Arguments for loading the pretrained model
 
 ### Example Component Configuration
@@ -64,7 +64,7 @@ Here's an example of configuring a VAE component with quantization:
 ```json
 "vae": {
     "configuration": {
-        "pipeline_type": "AutoencoderKLCogVideoX"
+        "component_type": "AutoencoderKLCogVideoX"
     },
     "quantization_config": {
         "configuration": {
@@ -88,7 +88,7 @@ The main pipeline can be configured with these options:
 
 ```json
 "configuration": {
-    "pipeline_type": "required.pipeline.type",
+    "component_type": "required.pipeline.type",
     "offload": "model|sequential",
     "no_generator": true|false,
     "do_not_send_to_device": true|false,
@@ -109,19 +109,19 @@ The main pipeline can be configured with these options:
 #### Key Pipeline Configuration Options
 
 - `offload`: Controls CPU offloading strategy
-    - `model`: Enables model CPU offloading
-    - `sequential`: Enables sequential CPU offloading
+  - `model`: Enables model CPU offloading
+  - `sequential`: Enables sequential CPU offloading
 - `no_generator`: Disables random generator for pipelines that don't support it
 - vae settings:
-    - `enable_slicing`: Enables VAE slicing for memory efficiency
-    - `enable_tiling`: Enables VAE tiling for large images
-    - `set_memory_format`: Sets channels_last memory format
+  - `enable_slicing`: Enables VAE slicing for memory efficiency
+  - `enable_tiling`: Enables VAE tiling for large images
+  - `set_memory_format`: Sets channels_last memory format
 - unet settings:
-    - `enable_forward_chunking`: Enables forward pass chunking
-    - `set_memory_format`: Sets channels_last memory format
+  - `enable_forward_chunking`: Enables forward pass chunking
+  - `set_memory_format`: Sets channels_last memory format
 - Component sharing:
-    - `shared_components`: List of components to share with other pipelines
-    - `reused_components`: List of components to reuse from previous pipelines
+  - `shared_components`: List of components to share with other pipelines
+  - `reused_components`: List of components to reuse from previous pipelines
 
 ### Best Practices
 
@@ -167,7 +167,7 @@ Here's an example of using quantization config in a workflow file:
 ```json
 "transformer": {
     "configuration": {
-        "pipeline_type": "SD3Transformer2DModel"
+        "component_type": "SD3Transformer2DModel"
     },
     "quantization_config": {
         "configuration": {

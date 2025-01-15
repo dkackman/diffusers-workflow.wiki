@@ -19,7 +19,7 @@ Example:
       "name": "flux",
       "pipeline": {
         "configuration": {
-          "pipeline_type": "FluxPipeline",
+          "component_type": "FluxPipeline",
           "offload": "sequential"
         },
         "from_pretrained_arguments": {
@@ -112,7 +112,7 @@ Example of a pipeline step:
       "name": "apple_image_pipeline",
       "pipeline": {
         "configuration": {
-          "pipeline_type": "StableDiffusionPipeline"
+          "component_type": "StableDiffusionPipeline"
         },
         "from_pretrained_arguments": {
           "model_name": "stable-diffusion-v1-5/stable-diffusion-v1-5",
@@ -147,7 +147,7 @@ If you define a pipeline in one step, you can reference it in another with `pipe
       "name": "desscribe_image_processor",
       "pipeline": {
         "configuration": {
-          "pipeline_type": "transformers.AutoProcessor",
+          "component_type": "transformers.AutoProcessor",
           "no_generator": true
         },
         "from_pretrained_arguments": {
@@ -167,7 +167,7 @@ If you define a pipeline in one step, you can reference it in another with `pipe
       "name": "describe_image_model",
       "pipeline": {
         "configuration": {
-          "pipeline_type": "transformers.AutoModelForCausalLM",
+          "component_type": "transformers.AutoModelForCausalLM",
           "no_generator": true,
           "generate": true
         },
@@ -334,7 +334,7 @@ Example of declaring and referencing variables:
       "name": "image_generation",
       "pipeline": {
         "configuration": {
-          "pipeline_type": "FluxPipeline",
+          "component_type": "FluxPipeline",
           "offload": "sequential"
         },
         "from_pretrained_arguments": {
@@ -383,7 +383,7 @@ Below is a minimal example showing how the schema might be used in a real workfl
       "name": "main",
       "pipeline": {
         "configuration": {
-          "pipeline_type": "StableDiffusion3Pipeline",
+          "component_type": "StableDiffusion3Pipeline",
           "offload": "sequential"
         },
         "from_pretrained_arguments": {
